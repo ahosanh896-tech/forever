@@ -8,12 +8,12 @@ export function Search({ size = 24, className }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <circle cx="11" cy="11" r="8"></circle>
-      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
     </svg>
   );
 }
@@ -48,9 +48,10 @@ export function Cart({ size = 24, className }) {
   );
 }
 
-export function Menu({ size = 24, className }) {
+export function Menu({ size = 24, className, ...props }) {
   return (
     <svg
+      {...props}
       xmlns="http://www.w3.org/2000/svg"
       height={size}
       className={className}
@@ -59,6 +60,22 @@ export function Menu({ size = 24, className }) {
       fill="currentColor"
     >
       <path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z" />
+    </svg>
+  );
+}
+
+export function DoubleArrow({ size = 24, className, ...props }) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      height={size}
+      viewBox="0 -960 960 960"
+      width={size}
+      fill="currentColor"
+      className={className}
+    >
+      <path d="M440-240 200-480l240-240 56 56-183 184 183 184-56 56Zm264 0L464-480l240-240 56 56-183 184 183 184-56 56Z" />
     </svg>
   );
 }
