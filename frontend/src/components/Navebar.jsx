@@ -46,6 +46,8 @@ const Navbar = () => {
             10
           </p>
         </Link>
+
+        {/* icon */}
         <Menu
           onClick={() => setVisible(true)}
           className="w-5 cursor-pointer sm:hidden "
