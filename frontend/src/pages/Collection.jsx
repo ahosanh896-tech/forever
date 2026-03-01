@@ -61,7 +61,11 @@ const Collection = () => {
       );
     }
 
-    // (You can later add subCategory filter here)
+    if (subCategory.length > 0) {
+      productsCopy = productsCopy.filter((item) =>
+        subCategory.includes(item.subCategory),
+      );
+    }
 
     // Update state with filtered results
     setFilterProducts(productsCopy);
