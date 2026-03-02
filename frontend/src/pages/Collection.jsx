@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useState } from "react";
 import { ShopContext } from "../context/ShopContext";
 import { ArrowForward } from "../Icon";
 import Title from "../components/Title";
@@ -9,9 +9,6 @@ const Collection = () => {
 
   // Controls showing/hiding filter section on small screens
   const [showFilter, setShowFilter] = useState(false);
-
-  // Stores the products that will be displayed after filtering
-  const [filterProducts, setFilterProducts] = useState([]);
 
   // Stores selected category checkboxes (Men, Women, Kids)
   const [category, setCategory] = useState([]);
@@ -42,34 +39,13 @@ const Collection = () => {
     );
   };
 
-  // When products are loaded from context,
-  // store them in filterProducts initially
-  useEffect(() => {
-    setFilterProducts(products);
-  }, [products]);
-
-  // Runs whenever category, subCategory, or products change
-  // Applies filtering logic and updates displayed products
-  useEffect(() => {
-    // Create a copy of products to avoid mutating original array
-    let productsCopy = products.slice();
-
-    // Filter by selected categories
-    if (category.length > 0) {
-      productsCopy = productsCopy.filter((item) =>
-        category.includes(item.category),
-      );
-    }
-
-    if (subCategory.length > 0) {
-      productsCopy = productsCopy.filter((item) =>
-        subCategory.includes(item.subCategory),
-      );
-    }
-
-    // Update state with filtered results
-    setFilterProducts(productsCopy);
-  }, [category, subCategory, products]);
+  const filterProducts = products
+    ?.filter((item) =>
+      category.length > 0 ? category.includes(item.category) : true,
+    )
+    ?.filter((item) =>
+      subCategory.length > 0 ? subCategory.includes(item.subCategory) : true,
+    );
 
   return (
     <div className="flex flex-col sm:flex-row gap-1 sm:gap-10 pt-10 border-t ">
@@ -77,7 +53,7 @@ const Collection = () => {
       <div className="min-w-60">
         <p
           onClick={() => setShowFilter(!showFilter)}
-          className="my-2 text-xl flex items-center ritht-0 cursor-pointer gap-2"
+          className="my-2 text-xl flex items-center right-0 cursor-pointer gap-2"
         >
           FILTERS
           {/* Icon showing when small display */}
@@ -168,7 +144,7 @@ const Collection = () => {
           {/* Product sort */}
 
           <select className="border-2 border-gray-300 text-sm px-2">
-            <option value="relavent">Sort by: Relavent</option>
+            <option value="relevent">Sort by: Relevent</option>
             <option value="low-high">Sort by: Low to High</option>
             <option value="high-low">Sort by: High</option>
           </select>
