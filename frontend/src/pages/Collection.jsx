@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useMemo } from "react";
 import { ShopContext } from "../context/ShopContext";
 import { ArrowForward } from "../Icon";
 import Title from "../components/Title";
@@ -15,6 +15,8 @@ const Collection = () => {
 
   // Stores selected subcategory/type checkboxes (Topwear, Bottomwear, etc.)
   const [subCategory, setSubCategory] = useState([]);
+
+  const [sortType, setSortType] = useState("relevant");
 
   // If already selected → remove it
   // If not selected → add it
@@ -39,13 +41,29 @@ const Collection = () => {
     );
   };
 
-  const filterProducts = products
-    ?.filter((item) =>
-      category.length > 0 ? category.includes(item.category) : true,
-    )
-    ?.filter((item) =>
-      subCategory.length > 0 ? subCategory.includes(item.subCategory) : true,
-    );
+  const filteredProducts = useMemo(() => {
+    if (!products?.length) return [];
+
+    const filtered = products
+      .filter((item) =>
+        category.length > 0 ? category.includes(item.category) : true,
+      )
+      .filter((item) =>
+        subCategory.length > 0 ? subCategory.includes(item.subCategory) : true,
+      );
+
+    // Only sort if selected
+    if (sortType === "low-high") {
+      return [...filtered].sort((a, b) => a.price - b.price);
+    }
+
+    if (sortType === "high-low") {
+      return [...filtered].sort((a, b) => b.price - a.price);
+    }
+
+    // Default = relevant (original order)
+    return filtered;
+  }, [products, category, subCategory, sortType]);
 
   return (
     <div className="flex flex-col sm:flex-row gap-1 sm:gap-10 pt-10 border-t ">
@@ -73,6 +91,7 @@ const Collection = () => {
               <input
                 className="w-3"
                 type="checkbox"
+                checked={category.includes("Men")}
                 onChange={toggleCategory}
                 value={"Men"}
               />{" "}
@@ -81,6 +100,7 @@ const Collection = () => {
             <p className="flex gap-2">
               <input
                 className="w-3"
+                checked={category.includes("Women")}
                 type="checkbox"
                 onChange={toggleCategory}
                 value={"Women"}
@@ -90,6 +110,7 @@ const Collection = () => {
             <p className="flex gap-2">
               <input
                 className="w-3"
+                checked={category.includes("Kids")}
                 type="checkbox"
                 onChange={toggleCategory}
                 value={"Kids"}
@@ -109,6 +130,7 @@ const Collection = () => {
             <p className="flex gap-2">
               <input
                 className="w-3"
+                checked={subCategory.includes("Topwear")}
                 type="checkbox"
                 onChange={toggleSubCategory}
                 value={"Topwear"}
@@ -118,6 +140,7 @@ const Collection = () => {
             <p className="flex gap-2">
               <input
                 className="w-3"
+                checked={subCategory.includes("Bottomwear")}
                 type="checkbox"
                 onChange={toggleSubCategory}
                 value={"Bottomwear"}
@@ -127,6 +150,7 @@ const Collection = () => {
             <p className="flex gap-2">
               <input
                 className="w-3"
+                checked={subCategory.includes("Winterwear")}
                 type="checkbox"
                 onChange={toggleSubCategory}
                 value={"Winterwear"}
@@ -143,21 +167,25 @@ const Collection = () => {
           <Title text1={"ALL"} text2={"COLLECTION"} />
           {/* Product sort */}
 
-          <select className="border-2 border-gray-300 text-sm px-2">
-            <option value="relevent">Sort by: Relevent</option>
+          <select
+            className="border-2 border-gray-300 text-sm px-2"
+            value={sortType}
+            onChange={(e) => setSortType(e.target.value)}
+          >
+            <option value="relevant">Sort by: Relevant</option>
             <option value="low-high">Sort by: Low to High</option>
-            <option value="high-low">Sort by: High</option>
+            <option value="high-low">Sort by: High to Low</option>
           </select>
         </div>
         {/* Map Products */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-6">
-          {filterProducts.map((item, index) => (
+          {filteredProducts.map((item) => (
             <ProductItem
-              key={index}
+              key={item._id}
               name={item.name}
               item={item}
               price={item.price}
-              image={item.image[0]}
+              image={item.image?.[0]}
             />
           ))}
         </div>
