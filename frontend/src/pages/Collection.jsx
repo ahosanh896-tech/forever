@@ -5,7 +5,7 @@ import Title from "../components/Title";
 import ProductItem from "../components/ProductItem";
 
 const Collection = () => {
-  const { products } = useContext(ShopContext);
+  const { products, search, showSearch } = useContext(ShopContext);
 
   // Controls showing/hiding filter section on small screens
   const [showFilter, setShowFilter] = useState(false);
@@ -41,7 +41,8 @@ const Collection = () => {
     );
   };
 
-  const filteredProducts = useMemo(() => {
+  /*
+   const filteredProducts = useMemo(() => {
     if (!products?.length) return [];
 
     const filtered = products
@@ -50,7 +51,13 @@ const Collection = () => {
       )
       .filter((item) =>
         subCategory.length > 0 ? subCategory.includes(item.subCategory) : true,
-      );
+      )
+      .filter((item) => {
+        if (showSearch && search) {
+          return item.name.toLowerCase().includes(search.toLowerCase());
+        }
+        return true;
+      });
 
     // Only sort if selected
     if (sortType === "low-high") {
@@ -63,7 +70,38 @@ const Collection = () => {
 
     // Default = relevant (original order)
     return filtered;
-  }, [products, category, subCategory, sortType]);
+  }, [products, category, subCategory, sortType, showSearch, search]);
+
+  */
+
+  const filteredProducts = useMemo(() => {
+    if (!products?.length) return [];
+
+    let filtered = products.filter((item) => {
+      const matchCategory =
+        category.length === 0 || category.includes(item.category);
+
+      const matchSubCategory =
+        subCategory.length === 0 || subCategory.includes(item.subCategory);
+
+      const matchSearch =
+        !showSearch ||
+        !search ||
+        item.name.toLowerCase().includes(search.toLowerCase());
+
+      return matchCategory && matchSubCategory && matchSearch;
+    });
+
+    if (sortType === "low-high") {
+      filtered = [...filtered].sort((a, b) => a.price - b.price);
+    }
+
+    if (sortType === "high-low") {
+      filtered = [...filtered].sort((a, b) => b.price - a.price);
+    }
+
+    return filtered;
+  }, [products, category, subCategory, sortType, showSearch, search]);
 
   return (
     <div className="flex flex-col sm:flex-row gap-1 sm:gap-10 pt-10 border-t ">
