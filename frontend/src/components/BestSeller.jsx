@@ -7,8 +7,6 @@ const BestSeller = () => {
   const { products } = useContext(ShopContext);
 
   const bestSeller = products?.filter((item) => item.bestseller).slice(0, 5);
-  console.log({ bestSeller });
-  console.log({ products });
 
   return (
     <div className="my-10">
