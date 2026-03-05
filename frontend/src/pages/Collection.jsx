@@ -84,10 +84,12 @@ const Collection = () => {
       const matchSubCategory =
         subCategory.length === 0 || subCategory.includes(item.subCategory);
 
+      const query = search?.toLowerCase().trim();
+
       const matchSearch =
         !showSearch ||
-        !search ||
-        item.name.toLowerCase().includes(search.toLowerCase());
+        !query ||
+        item.name.toLowerCase().includes(query.toLowerCase());
 
       return matchCategory && matchSubCategory && matchSearch;
     });
@@ -220,6 +222,7 @@ const Collection = () => {
           {filteredProducts.map((item) => (
             <ProductItem
               key={item._id}
+              id={item._id}
               name={item.name}
               item={item}
               price={item.price}
