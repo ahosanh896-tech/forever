@@ -1,6 +1,7 @@
 import { ShopContext } from "./ShopContext";
 import { products } from "../assets/assets";
 import { useState, useEffect } from "react";
+import { toast } from "react-toastify";
 
 const ShopContextProvider = ({ children }) => {
   const currency = "$";
@@ -10,6 +11,10 @@ const ShopContextProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState({});
 
   const addToCart = async (itemId, size) => {
+    if (!size) {
+      toast.error("Select Product Size");
+      return;
+    }
     let cartData = structuredClone(cartItems);
 
     if (cartData[itemId]) {
@@ -29,6 +34,22 @@ const ShopContextProvider = ({ children }) => {
     console.log(cartItems);
   }, [cartItems]);
 
+  const getCartCount = () => {
+    let totalCount = 0;
+
+    // Loop through each product in the cart
+    for (const items in cartItems) {
+      // Loop through each size/variant of the current product
+      for (const item in cartItems[items]) {
+        if (cartItems[items][item] > 0) {
+          totalCount += cartItems[items][item];
+        }
+      }
+    }
+
+    return totalCount;
+  };
+
   const value = {
     products,
     currency,
@@ -39,6 +60,7 @@ const ShopContextProvider = ({ children }) => {
     setShowSearch,
     cartItems,
     addToCart,
+    getCartCount,
   };
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
