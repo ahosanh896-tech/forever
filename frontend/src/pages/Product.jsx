@@ -2,6 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { assets } from "../assets/assets";
+import RelatedProducts from "../components/RelatedProducts";
 
 const Product = () => {
   const { productId } = useParams();
@@ -9,7 +10,7 @@ const Product = () => {
 
   const productData = products.find((item) => item._id === productId);
 
-  const [image, setImage] = useState("");
+  const [image, setImage] = useState(null);
   const [size, setSize] = useState();
 
   useEffect(() => {
@@ -28,7 +29,7 @@ const Product = () => {
       <div className="flex gap-12 sm:gap-12 flex-col sm:flex-row">
         {/* -------Product Images------- */}
         <div className="flex-1 flex flex-col-reverse gap-3 sm:flex-row">
-          <div className="flex sm:flex-col overflow-x-auto sm:overflow-y-scroll justify-between sm:justify-normal sm:w-[18.7%] w-full">
+          <div className="flex sm:flex-col overflow-x-auto sm:overflow-y-scroll justify-between sm:justify-normal sm:w-[18%] w-full ">
             {productData.image.map((item, index) => (
               <img
                 onClick={() => setImage(item)}
@@ -47,11 +48,11 @@ const Product = () => {
         <div className="flex-1">
           <h1 className="font-medium text-2xl mt-2">{productData.name}</h1>
           <div className="flex items-center gap-1 mt-2">
-            <img src={assets.star_icon} alt="" className="w-3 5" />
-            <img src={assets.star_icon} alt="" className="w-3 5" />
-            <img src={assets.star_icon} alt="" className="w-3 5" />
-            <img src={assets.star_icon} alt="" className="w-3 5" />
-            <img src={assets.star_dull_icon} alt="" className="w-3 5" />
+            <img src={assets.star_icon} alt="" className="w-3 h-3" />
+            <img src={assets.star_icon} alt="" className="w-3 h-3" />
+            <img src={assets.star_icon} alt="" className="w-3 h-3" />
+            <img src={assets.star_icon} alt="" className="w-3 h-3" />
+            <img src={assets.star_dull_icon} alt="" className="w-3 h-3" />
             <p className="pl-2">(122)</p>
           </div>
           <p className="mt-5 text-3xl font-medium">
@@ -64,7 +65,7 @@ const Product = () => {
 
           <div className="flex flex-col gap-4 my-8">
             <p className="flex gap-2">Select Size</p>
-            <div className="className flex gap-2">
+            <div className=" flex gap-2">
               {productData.sizes.map((item, index) => (
                 <button
                   onClick={() => setSize(item)}
@@ -102,7 +103,7 @@ const Product = () => {
             Reviews (122)
           </p>
         </div>
-        <div className="flex flex-col gap-4 border px-6 px-6 border-gray-200  text-sm text-gray-500">
+        <div className="flex flex-col gap-4 border px-6 py-6 border-gray-200  text-sm text-gray-500">
           <p>
             {" "}
             This premium t-shirt is crafted from high-quality breathable fabric
@@ -123,6 +124,10 @@ const Product = () => {
       </div>
 
       {/* --------- display related products --------- */}
+      <RelatedProducts
+        category={productData.category}
+        subCategory={productData.subCategory}
+      />
     </div>
   );
 };
