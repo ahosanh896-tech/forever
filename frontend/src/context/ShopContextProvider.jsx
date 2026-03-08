@@ -1,6 +1,6 @@
 import { ShopContext } from "./ShopContext";
 import { products } from "../assets/assets";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { toast } from "react-toastify";
 
 const ShopContextProvider = ({ children }) => {
@@ -29,10 +29,6 @@ const ShopContextProvider = ({ children }) => {
     }
     setCartItems(cartData);
   };
-
-  useEffect(() => {
-    console.log(cartItems);
-  }, [cartItems]);
 
   const getCartCount = () => {
     let totalCount = 0;
