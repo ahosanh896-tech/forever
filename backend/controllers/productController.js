@@ -1,4 +1,5 @@
 import { v2 as cloudinary } from "cloudinary";
+import productModel from "../models/productModel.js";
 
 //function for add product
 const addProduct = async (req, res) => {
@@ -33,19 +34,25 @@ const addProduct = async (req, res) => {
       }),
     );
 
-    console.log(
+    const productData = {
       name,
       description,
-      price,
       category,
       subCategory,
-      sizes,
-      bestseller,
-    );
+      price: Number(price),
+      bestseller: bestseller === "true" ? true : false,
+      sizes: JSON.parse(sizes),
+      image: imagesUrl,
+      date: Date.now(),
+    };
 
-    console.log(imagesUrl);
+    console.log(productData);
 
-    res.json({});
+    const product = new productModel(productData);
+
+    await product.save();
+
+    res.json({ success: true, message: "Product Added" });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
