@@ -73,7 +73,50 @@ const registerUser = async (req, res) => {
   }
 };
 
-//Route for admin login
-const adminLogin = async (req, res) => {};
+// Admin Login Controller
+const adminLogin = async (req, res) => {
+  try {
+    // Get email and password sent from the client (request body)
+    const { email, password } = req.body;
+
+    // Check if provided credentials match the admin credentials
+    // stored in environment variables (.env file)
+    if (
+      email === process.env.ADMIN_EMAIL &&
+      password === process.env.ADMIN_PASSWORD
+    ) {
+      // Create a JWT token
+      // Payload contains minimal information about the admin
+      // JWT_SECRET signs the token to ensure authenticity
+      // expiresIn sets token expiration time for security
+      const token = jwt.sign(
+        { email, role: "admin" }, // Payload (data stored inside the token)
+        process.env.JWT_SECRET, // Secret key used to sign the token
+        { expiresIn: "1h" },
+      );
+
+      // Send success response with token
+      return res.status(200).json({
+        success: true,
+        token,
+      });
+    }
+
+    // If email or password does not match
+    // return authentication error
+    return res.status(401).json({
+      success: false,
+      message: "Invalid credentials",
+    });
+  } catch (error) {
+    console.error(error);
+
+    // Send server error response
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
 export { loginUser, registerUser, adminLogin };
