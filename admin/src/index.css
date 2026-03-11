@@ -5,6 +5,15 @@
   font-family:outfit;
 }
 
+select, input, textarea {
+  border: 1px solid #c2c2c2;
+  border-radius: 4px;
+}
+
+ input:focus, textarea:focus  {
+  outline: 1px solid  #3b82f6;
+}
+
 .active{
   background-color: #ffebf5 ;
   border-color: #C586A5
