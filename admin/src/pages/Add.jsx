@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Upload } from "../Icon";
 
 const Add = () => {
@@ -8,39 +8,18 @@ const Add = () => {
         <div>
           <p className="mb-2">Upload Image</p>
           {/* Upload section */}
-          <div className="flex gap-2">
-            <label
-              htmlFor="image1"
-              className="w-[80px] h-[80px] border border-dotted rounded-md flex flex-col items-center justify-center text-gray-500 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-500 transition-all duration-500 cursor-pointer"
-            >
-              <Upload className="w-6 h-6" />
-              <p className="text-md">Upload</p>
-              <input type="file" id="image1" hidden />
-            </label>
-            <label
-              htmlFor="image1"
-              className="w-[80px] h-[80px] border border-dotted rounded-md flex flex-col items-center justify-center text-gray-500 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-500 transition-all duration-500 cursor-pointer"
-            >
-              <Upload className="w-6 h-6" />
-              <p className="text-md">Upload</p>
-              <input type="file" id="image1" hidden />
-            </label>
-            <label
-              htmlFor="image1"
-              className="w-[80px] h-[80px] border border-dotted rounded-md flex flex-col items-center justify-center text-gray-500 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-500 transition-all duration-500 cursor-pointer"
-            >
-              <Upload className="w-6 h-6" />
-              <p className="text-md">Upload</p>
-              <input type="file" id="image1" hidden />
-            </label>
-            <label
-              htmlFor="image1"
-              className="w-[80px] h-[80px] border border-dotted rounded-md flex flex-col items-center justify-center text-gray-500 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-500 transition-all duration-500 cursor-pointer"
-            >
-              <Upload className="w-6 h-6" />
-              <p className="text-md">Upload</p>
-              <input type="file" id="image1" hidden />
-            </label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2   ">
+            {[1, 2, 3, 4].map((num) => (
+              <label
+                key={num}
+                htmlFor={`image${num}`}
+                className="w-[80px] h-[80px] border border-dotted rounded-md flex flex-col items-center justify-center text-gray-500 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-500 transition-all duration-500 cursor-pointer"
+              >
+                <Upload className="w-6 h-6" />
+                <p className="text-md">Upload</p>
+                <input type="file" id={`image${num}`} hidden />
+              </label>
+            ))}
           </div>
         </div>
         {/* Upload section end */}
@@ -95,26 +74,18 @@ const Add = () => {
         {/* Size section */}
         <div>
           <p className="mb-2">Product Sizes</p>
-          <div className="flex gap-3">
-            <div>
-              <p className="bg-slate-200 px-3 py-1 cursor-pointer">S</p>
-            </div>
 
-            <div>
-              <p className="bg-slate-200 px-3 py-1 cursor-pointer">M</p>
-            </div>
-            <div>
-              <p className="bg-slate-200 px-3 py-1 cursor-pointer">L</p>
-            </div>
-            <div>
-              <p className="bg-slate-200 px-3 py-1 cursor-pointer">XL</p>
-            </div>
-            <div>
-              <p className="bg-slate-200 px-3 py-1 cursor-pointer">XXL</p>
-            </div>
+          <div className="flex gap-3">
+            {["S", "M", "L", "XL", "XXL"].map((size) => (
+              <p
+                key={size}
+                className="bg-slate-200 px-3 py-1 cursor-pointer rounded"
+              >
+                {size}
+              </p>
+            ))}
           </div>
         </div>
-
         {/* bestSeller section */}
         <div className=" flex gap-2 mt-2">
           <input type="checkbox" id="bestseller" />
