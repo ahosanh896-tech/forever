@@ -2,6 +2,23 @@ import React, { useState } from "react";
 import { Upload } from "../Icon";
 
 const Add = () => {
+  const [image1, setImage1] = useState(false);
+  const [image2, setImage2] = useState(false);
+  const [image3, setImage3] = useState(false);
+  const [image4, setImage4] = useState(false);
+
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [price, setPrice] = useState("");
+  const [category, setCategory] = useState("Men");
+  const [subCategory, setSubCategory] = useState("Topwear");
+  const [bestseller, setBestseller] = useState(false);
+
+  const [sizes, setSizes] = useState([]);
+
+  const images = [image1, image2, image3, image4];
+  const setters = [setImage1, setImage2, setImage3, setImage4];
+
   return (
     <div>
       <form className="flex flex-col w-full items-start gap-3">
@@ -9,15 +26,31 @@ const Add = () => {
           <p className="mb-2">Upload Image</p>
           {/* Upload section */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2   ">
-            {[1, 2, 3, 4].map((num) => (
+            {[1, 2, 3, 4].map((num, index) => (
               <label
                 key={num}
                 htmlFor={`image${num}`}
-                className="w-[80px] h-[80px] border border-dotted rounded-md flex flex-col items-center justify-center text-gray-500 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-500 transition-all duration-500 cursor-pointer"
+                className="w-[80px] h-[80px] border border-dotted rounded-md flex items-center justify-center cursor-pointer overflow-hidden"
               >
-                <Upload className="w-6 h-6" />
-                <p className="text-md">Upload</p>
-                <input type="file" id={`image${num}`} hidden />
+                {images[index] ? (
+                  <img
+                    src={URL.createObjectURL(images[index])}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center text-gray-500">
+                    <Upload className="w-6 h-6" />
+                    <p className="text-sm">Upload</p>
+                  </div>
+                )}
+
+                <input
+                  type="file"
+                  hidden
+                  id={`image${num}`}
+                  onChange={(e) => setters[index](e.target.files[0])}
+                />
               </label>
             ))}
           </div>
