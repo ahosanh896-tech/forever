@@ -105,19 +105,19 @@ const PlaceOrder = () => {
               <p
                 className={`min-w-3.5 h-3.5 border rounded-full ${method === "cod" ? "bg-green-400" : ""}`}
               ></p>
-              <p className="text-gray-500 text-sm font-medium mx-4">
+              <p className="text-gray-500  text-sm font-medium mx-4">
                 CASH ON DELIVERY
               </p>
             </div>
-            {/* ---------- Place order button --------- */}
-            <div className="w-full text-end mt-8">
-              <button
-                onClick={() => navigate("/orders")}
-                className="bg-black text-white px-16 py-3 text-sm"
-              >
-                PLACE ORDER
-              </button>
-            </div>
+          </div>
+          {/* ---------- Place order button --------- */}
+          <div className="w-full text-end mt-8">
+            <button
+              onClick={() => navigate("/orders")}
+              className="bg-black text-white px-16 py-3 text-sm"
+            >
+              PLACE ORDER
+            </button>
           </div>
         </div>
       </div>

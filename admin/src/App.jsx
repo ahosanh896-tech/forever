@@ -6,14 +6,16 @@ import Add from "./pages/Add";
 import Orders from "./pages/Orders";
 import List from "./pages/List";
 import Login from "./components/Login";
+import { ToastContainer } from "react-toastify";
 
 const App = () => {
   const [token, setToken] = useState("");
 
   return (
     <div className="bg-gray-50 min-h-screen">
+      <ToastContainer />
       {token === "" ? (
-        <Login />
+        <Login setToken={setToken} />
       ) : (
         <>
           <Navbar />
