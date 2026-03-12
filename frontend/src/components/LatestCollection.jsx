@@ -6,7 +6,7 @@ import ProductItem from "./ProductItem";
 const LatestCollection = () => {
   const { products } = useContext(ShopContext);
 
-  const latestProducts = products.slice(0, 10);
+  const latestProducts = (products || []).slice(0, 8);
 
   return (
     <div className="my-10">
