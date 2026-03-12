@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Upload } from "../Icon";
+import api from "../api/api";
+import { toast } from "react-toastify";
 
 const Add = () => {
   const [image1, setImage1] = useState(false);
@@ -19,9 +21,51 @@ const Add = () => {
   const images = [image1, image2, image3, image4];
   const setters = [setImage1, setImage2, setImage3, setImage4];
 
+  const onSubmitHandler = async (e) => {
+    e.preventDefault();
+
+    try {
+      const formData = new FormData();
+
+      formData.append("name", name);
+      formData.append("description", description);
+      formData.append("price", price);
+      formData.append("category", category);
+      formData.append("subCategory", subCategory);
+      formData.append("bestseller", bestseller);
+      formData.append("sizes", JSON.stringify(sizes));
+
+      image1 && formData.append("image1", image1);
+      image2 && formData.append("image2", image2);
+      image3 && formData.append("image3", image3);
+      image4 && formData.append("image4", image4);
+
+      const response = await api.post("/api/product/add", formData);
+
+      if (response.data.success) {
+        toast.success(response.data.message);
+        setName("");
+        setDescription("");
+        setImage1(false);
+        setImage2(false);
+        setImage3(false);
+        setImage4(false);
+        setPrice("");
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error(error.message);
+    }
+  };
+
   return (
     <div>
-      <form className="flex flex-col w-full items-start gap-3">
+      <form
+        onSubmit={onSubmitHandler}
+        className="flex flex-col w-full items-start gap-3"
+      >
         <div>
           <p className="mb-2">Upload Image</p>
           {/* Upload section */}
@@ -107,6 +151,7 @@ const Add = () => {
           <div>
             <p className="mb-2">Product Price</p>
             <input
+              value={price}
               onChange={(e) => setPrice(e.target.value)}
               className="w-full px-3 py-2 sm:w-[120px]"
               type="number"
