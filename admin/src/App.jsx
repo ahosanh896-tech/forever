@@ -8,6 +8,8 @@ import List from "./pages/List";
 import Login from "./components/Login";
 import { ToastContainer } from "react-toastify";
 
+export const currency = "$";
+
 const App = () => {
   const [token, setToken] = useState(localStorage.getItem("token") || "");
   const logoutTimer = useRef(null);
