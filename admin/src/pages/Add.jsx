@@ -30,7 +30,7 @@ const Add = () => {
               <label
                 key={num}
                 htmlFor={`image${num}`}
-                className="w-[80px] h-[80px] border border-dotted rounded-md flex items-center justify-center cursor-pointer overflow-hidden"
+                className={`w-[80px] h-[80px]    flex items-center justify-center cursor-pointer overflow-hidden hover:text-blue-500 ${images[index] ? "" : "border border-dotted rounded-md"}`}
               >
                 {images[index] ? (
                   <img
@@ -39,7 +39,7 @@ const Add = () => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="flex flex-col items-center text-gray-500">
+                  <div className="flex flex-col items-center text-gray-500 hover:text-blue-500">
                     <Upload className="w-6 h-6" />
                     <p className="text-sm">Upload</p>
                   </div>
@@ -49,7 +49,7 @@ const Add = () => {
                   type="file"
                   hidden
                   id={`image${num}`}
-                  onChange={(e) => setters[index](e.target.files[0])}
+                  onChange={(e) => setters[index](e.target.files?.[0])}
                 />
               </label>
             ))}
@@ -60,7 +60,9 @@ const Add = () => {
         <div className="w-full">
           <p className="mb-2">Product name</p>
           <input
-            className="w-full max-w-[500px] px-3 py-2"
+            onChange={(e) => setName(e.target.value)}
+            value={name}
+            className="w-full max-w-[500px] px-3 py-2 focus:outline-blue-500"
             type="text"
             placeholder="Type here"
             required
@@ -69,6 +71,8 @@ const Add = () => {
         <div className="w-full">
           <p className="mb-2">Product description</p>
           <textarea
+            onChange={(e) => setDescription(e.target.value)}
+            value={description}
             className="w-full max-w-[500px] px-3 py-2"
             type="text"
             placeholder="Write content here"
@@ -80,7 +84,10 @@ const Add = () => {
         <div className="flex flex-col sm:flex-row gap-2  w-full sm:gap-8">
           <div>
             <p className="mb-2">Product category</p>
-            <select className="w-full px-3 py-2">
+            <select
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3 py-2"
+            >
               <option value="Men">Men</option>
               <option value="Women">Women</option>
               <option value="Kids">Kids</option>
@@ -88,17 +95,21 @@ const Add = () => {
           </div>
           <div>
             <p className="mb-2">Sub category</p>
-            <select className="w-full px-3 py-2">
-              <option value="Top wear">Top wear</option>
-              <option value="Women">Botton wear</option>
-              <option value="Kids">Winter wear</option>
+            <select
+              onChange={(e) => setSubCategory(e.target.value)}
+              className="w-full px-3 py-2"
+            >
+              <option value="Topwear">Topwear</option>
+              <option value="Bottomwear">Bottomwear</option>
+              <option value="Winterwear">Winterwear</option>
             </select>
           </div>
           <div>
             <p className="mb-2">Product Price</p>
             <input
+              onChange={(e) => setPrice(e.target.value)}
               className="w-full px-3 py-2 sm:w-[120px]"
-              type="Number"
+              type="number"
               placeholder="25"
             />
           </div>
@@ -112,7 +123,14 @@ const Add = () => {
             {["S", "M", "L", "XL", "XXL"].map((size) => (
               <p
                 key={size}
-                className="bg-slate-200 px-3 py-1 cursor-pointer rounded"
+                onClick={() =>
+                  setSizes((prev) =>
+                    prev.includes(size)
+                      ? prev.filter((item) => item !== size)
+                      : [...prev, size],
+                  )
+                }
+                className={`${sizes.includes(size) ? "bg-pink-100" : "bg-slate-200"} px-3 py-1 cursor-pointer rounded`}
               >
                 {size}
               </p>
@@ -121,7 +139,12 @@ const Add = () => {
         </div>
         {/* bestSeller section */}
         <div className=" flex gap-2 mt-2">
-          <input type="checkbox" id="bestseller" />
+          <input
+            onChange={() => setBestseller((prev) => !prev)}
+            checked={bestseller}
+            type="checkbox"
+            id="bestseller"
+          />
           <label className="cursor-pointer" htmlFor="bestseller">
             Add to bestseller
           </label>
