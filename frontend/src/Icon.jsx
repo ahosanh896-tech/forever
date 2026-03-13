@@ -51,9 +51,10 @@ export function Search({ size = 24, className, ...props }) {
   );
 }
 
-export function Person({ size = 24, className }) {
+export function Person({ size = 24, className, ...props }) {
   return (
     <svg
+      {...props}
       className={className}
       xmlns="http://www.w3.org/2000/svg"
       height={size}
