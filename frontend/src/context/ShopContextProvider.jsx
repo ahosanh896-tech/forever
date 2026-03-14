@@ -154,7 +154,7 @@ const ShopContextProvider = ({ children }) => {
       const storedToken = localStorage.getItem("token");
       setToken(storedToken);
       getUserCart(storedToken);
-    }
+    } // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const value = {
