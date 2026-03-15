@@ -12,7 +12,8 @@ import Product from "./pages/Product";
 import Navbar from "./components/Navebar";
 import Footer from "./components/Footer";
 import SearchBar from "./components/SearchBar";
-import { ToastContainer, toast } from "react-toastify";
+import { ToastContainer } from "react-toastify";
+import Verify from "./pages/Verify";
 
 const App = () => {
   return (
@@ -30,6 +31,7 @@ const App = () => {
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/product/:productId" element={<Product />} />
+        <Route path="/verify" element={<Verify />} />
       </Routes>
       <Footer />
     </div>

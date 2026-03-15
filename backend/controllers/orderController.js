@@ -153,7 +153,7 @@ const verifyStripe = async (req, res) => {
 
   try {
     if (success === "true") {
-      await orderModel.findByIdAndDelete(orderId, { payment: true });
+      await orderModel.findByIdAndUpdate(orderId, { payment: true });
       await userModel.findByIdAndUpdate(userId, { cartData: {} });
       res.json({ success: true });
     } else {
