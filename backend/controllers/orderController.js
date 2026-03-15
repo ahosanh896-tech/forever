@@ -146,6 +146,26 @@ const placeOrderStripe = async (req, res) => {
   }
 };
 
+//Verify Stripe
+const verifyStripe = async (req, res) => {
+  const userId = req.user;
+  const { orderId, success } = req.body;
+
+  try {
+    if (success === "true") {
+      await orderModel.findByIdAndDelete(orderId, { payment: true });
+      await userModel.findByIdAndUpdate(userId, { cartData: {} });
+      res.json({ success: true });
+    } else {
+      await orderModel.findByIdAndDelete(orderId);
+      res.json({ success: false });
+    }
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
 //Placing orders using Rozorpay Method
 const placeOrderRazorpay = async (req, res) => {};
 
@@ -188,6 +208,7 @@ const updateStatus = async (req, res) => {
 
 export {
   placeOrder,
+  verifyStripe,
   placeOrderRazorpay,
   placeOrderStripe,
   allOrders,
