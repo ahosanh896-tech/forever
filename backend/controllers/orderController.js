@@ -17,7 +17,7 @@ const placeOrder = async (req, res) => {
     let amount = 0;
 
     for (const item of items) {
-      const product = await productModel.findById(item.productId);
+      const product = await productModel.findById(item._id);
 
       if (!product) {
         return res.json({ success: false, message: "Product not found" });
@@ -54,19 +54,25 @@ const placeOrderStripe = async (req, res) => {
   try {
     const userId = req.user;
     const { items, address } = req.body;
+
     const { origin } = req.headers;
 
     let amount = 0;
     const line_items = [];
 
+    // Build line items
     for (const item of items) {
-      const product = await productModel.findById(item.productId);
+      const product = await productModel.findById(item._id);
 
       if (!product) {
-        return res.json({ success: false, message: "Product not found" });
+        return res.json({
+          success: false,
+          message: `Product not found`,
+        });
       }
 
-      amount += product.price * item.quantity;
+      const itemTotal = product.price * item.quantity;
+      amount += itemTotal;
 
       line_items.push({
         price_data: {
@@ -74,25 +80,27 @@ const placeOrderStripe = async (req, res) => {
           product_data: {
             name: product.name,
           },
-          unit_amount: product.price * 100,
+          unit_amount: Math.round(product.price * 100),
         },
         quantity: item.quantity,
       });
     }
 
+    // Add delivery charge
     amount += deliveryCharge;
 
     line_items.push({
       price_data: {
         currency: currency,
         product_data: {
-          name: "Delivery Charges",
+          name: "Delivery Charge",
         },
         unit_amount: deliveryCharge * 100,
       },
       quantity: 1,
     });
 
+    // Create order in database
     const orderData = {
       userId,
       items,
@@ -106,12 +114,17 @@ const placeOrderStripe = async (req, res) => {
     const newOrder = new orderModel(orderData);
     await newOrder.save();
 
+    // Create Stripe session
     const session = await stripe.checkout.sessions.create({
-      success_url: `${origin}/verify?success=true&orderId=${newOrder._id}`,
-      cancel_url: `${origin}/verify?success=false&orderId=${newOrder._id}`,
+      payment_method_types: ["card"],
+
+      mode: "payment",
 
       line_items,
-      mode: "payment",
+
+      success_url: `${origin}/verify?success=true&orderId=${newOrder._id}`,
+
+      cancel_url: `${origin}/verify?success=false&orderId=${newOrder._id}`,
 
       metadata: {
         orderId: newOrder._id.toString(),
@@ -119,10 +132,17 @@ const placeOrderStripe = async (req, res) => {
       },
     });
 
-    res.json({ success: true, session_url: session.url });
+    res.json({
+      success: true,
+      session_url: session.url,
+    });
   } catch (error) {
-    console.log(error);
-    res.json({ success: false, message: error.message });
+    console.log("Stripe Order Error:", error);
+
+    res.json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
