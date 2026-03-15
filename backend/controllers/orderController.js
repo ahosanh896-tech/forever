@@ -1,11 +1,32 @@
-import orderModel from "../models/orderModel.js ";
+import { currency, deliveryCharge } from "../config/stripe.js";
+import orderModel from "../models/orderModel.js";
 import userModel from "../models/userModel.js";
+import productModel from "../models/productModel.js";
+import Stripe from "stripe";
+
+//geteway initialize
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 //Placing orders using COD Method
 const placeOrder = async (req, res) => {
   try {
     const userId = req.user; // from auth middleware
-    const { items, amount, address } = req.body;
+
+    const { items, address } = req.body;
+
+    let amount = 0;
+
+    for (const item of items) {
+      const product = await productModel.findById(item.productId);
+
+      if (!product) {
+        return res.json({ success: false, message: "Product not found" });
+      }
+
+      amount += product.price * item.quantity;
+    }
+
+    amount += deliveryCharge;
 
     const orderData = {
       userId,
@@ -28,8 +49,82 @@ const placeOrder = async (req, res) => {
   }
 };
 
-//Placing orders using Stripe Method
-const placeOrderStripe = async (req, res) => {};
+// PLACE ORDER USING STRIPE
+const placeOrderStripe = async (req, res) => {
+  try {
+    const userId = req.user;
+    const { items, address } = req.body;
+    const { origin } = req.headers;
+
+    let amount = 0;
+    const line_items = [];
+
+    for (const item of items) {
+      const product = await productModel.findById(item.productId);
+
+      if (!product) {
+        return res.json({ success: false, message: "Product not found" });
+      }
+
+      amount += product.price * item.quantity;
+
+      line_items.push({
+        price_data: {
+          currency: currency,
+          product_data: {
+            name: product.name,
+          },
+          unit_amount: product.price * 100,
+        },
+        quantity: item.quantity,
+      });
+    }
+
+    amount += deliveryCharge;
+
+    line_items.push({
+      price_data: {
+        currency: currency,
+        product_data: {
+          name: "Delivery Charges",
+        },
+        unit_amount: deliveryCharge * 100,
+      },
+      quantity: 1,
+    });
+
+    const orderData = {
+      userId,
+      items,
+      address,
+      amount,
+      paymentMethod: "Stripe",
+      payment: false,
+      date: Date.now(),
+    };
+
+    const newOrder = new orderModel(orderData);
+    await newOrder.save();
+
+    const session = await stripe.checkout.sessions.create({
+      success_url: `${origin}/verify?success=true&orderId=${newOrder._id}`,
+      cancel_url: `${origin}/verify?success=false&orderId=${newOrder._id}`,
+
+      line_items,
+      mode: "payment",
+
+      metadata: {
+        orderId: newOrder._id.toString(),
+        userId: userId.toString(),
+      },
+    });
+
+    res.json({ success: true, session_url: session.url });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 
 //Placing orders using Rozorpay Method
 const placeOrderRazorpay = async (req, res) => {};
@@ -64,7 +159,7 @@ const updateStatus = async (req, res) => {
     const { orderId, status } = req.body;
 
     await orderModel.findByIdAndUpdate(orderId, { status });
-    req.json({ success: true, message: "Status Updated" });
+    res.json({ success: true, message: "Status Updated" });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
