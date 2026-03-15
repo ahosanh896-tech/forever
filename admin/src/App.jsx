@@ -6,7 +6,7 @@ import Add from "./pages/Add";
 import Orders from "./pages/Orders";
 import List from "./pages/List";
 import Login from "./components/Login";
-import { ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 
 export const currency = "$";
 
@@ -17,6 +17,10 @@ const App = () => {
   const logout = () => {
     localStorage.removeItem("token");
     setToken("");
+
+    if (logoutTimer.current) {
+      clearTimeout(logoutTimer.current);
+    }
   };
 
   const resetTimer = () => {
@@ -26,8 +30,8 @@ const App = () => {
 
     logoutTimer.current = setTimeout(
       () => {
-        alert("Session expired due to inactivity");
-        logout();
+        toast.error("Session expired due to inactivity");
+        setTimeout(() => logout(), 500);
       },
       60 * 60 * 1000,
     ); // 1 hour
@@ -38,13 +42,13 @@ const App = () => {
 
     localStorage.setItem("token", token);
 
-    const events = ["mousemove", "keydown", "click", "scroll"];
+    const events = ["mousemove", "keydown", "click", "scroll", "touchstart"];
 
     events.forEach((event) => {
       window.addEventListener(event, resetTimer);
     });
 
-    resetTimer();
+    resetTimer(); // start timer
 
     return () => {
       events.forEach((event) => {
