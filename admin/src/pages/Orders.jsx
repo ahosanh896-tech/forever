@@ -14,7 +14,7 @@ const Orders = ({ token }) => {
       const response = await api.post("/api/order/list", {});
 
       if (response.data.success) {
-        setOrders(response.data.orders);
+        setOrders(response.data.orders.reverse());
       } else {
         toast.error(response.data.message);
       }
