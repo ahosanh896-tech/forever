@@ -166,9 +166,6 @@ const verifyStripe = async (req, res) => {
   }
 };
 
-//Placing orders using Rozorpay Method
-const placeOrderRazorpay = async (req, res) => {};
-
 //All Orders data for Admin Panel
 const allOrders = async (req, res) => {
   try {
@@ -209,7 +206,6 @@ const updateStatus = async (req, res) => {
 export {
   placeOrder,
   verifyStripe,
-  placeOrderRazorpay,
   placeOrderStripe,
   allOrders,
   updateStatus,
